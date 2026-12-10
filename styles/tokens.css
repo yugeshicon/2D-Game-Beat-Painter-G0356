@@ -1,0 +1,47 @@
+:root {
+  /* Palette - Midnight Art Studio */
+  --bg-canvas: #090d1a;
+  --bg-elevated: #11182c;
+  --bg-surface: rgba(19, 27, 49, 0.86);
+  --bg-surface-strong: rgba(23, 33, 59, 0.96);
+  --bg-hover: rgba(34, 48, 84, 0.85);
+
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.32);
+
+  /* Text */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Brand & Paint Accents */
+  --accent-cyan: #22d3ee;
+  --accent-cyan-dark: #0891b2;
+  --accent-coral: #fb7185;
+  --accent-coral-dark: #e11d48;
+  --accent-gold: #fbbf24;
+  --accent-gold-dark: #d97706;
+  --accent-violet: #a78bfa;
+  --accent-emerald: #34d399;
+  --accent-danger: #f43f5e;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 4px 14px rgba(2, 6, 23, 0.35);
+  --shadow-lg: 0 20px 50px rgba(2, 6, 23, 0.65);
+  --glow-cyan: 0 0 24px rgba(34, 211, 238, 0.28);
+
+  /* Spacing & Transitions */
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-med: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}

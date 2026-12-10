@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Beat Painter — G0356 Rhythm Canvas Game</title>
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/screens.css" />
+    <link rel="stylesheet" href="styles/game.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Ambient Backdrop -->
+      <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-cyan"></div>
+        <div class="ambient-orb orb-coral"></div>
+        <div class="ambient-orb orb-gold"></div>
+      </div>
+
+      <!-- SCREEN 1: MAIN MENU -->
+      <main id="screen-menu" class="screen is-active" aria-labelledby="menu-title">
+        <section class="menu-card glass-panel">
+          <div class="brand-header">
+            <div class="brand-emblem" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+                <rect x="4" y="4" width="15" height="15" rx="4" fill="#22d3ee" />
+                <rect x="23" y="4" width="15" height="15" rx="4" fill="#fb7185" />
+                <rect x="4" y="23" width="15" height="15" rx="4" fill="#fbbf24" />
+                <rect x="23" y="23" width="15" height="15" rx="4" fill="#22d3ee" fill-opacity="0.35" stroke="#22d3ee" stroke-width="2" />
+              </svg>
+            </div>
+            <div>
+              <span class="badge badge-accent">G0356 • Rhythm Arcade</span>
+              <h1 id="menu-title" class="hero-title">Beat Painter</h1>
+              <p class="hero-subtitle">Paint tiles in rhythm to complete glowing studio patterns.</p>
+            </div>
+          </div>
+
+          <div class="session-summary" aria-label="Session Progress">
+            <div class="stat-pill">
+              <span class="stat-label">Levels Cleared</span>
+              <strong id="menu-levels-cleared" class="stat-value mono">0 / 3</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Stars Earned</span>
+              <strong id="menu-stars-earned" class="stat-value mono">0 / 9 ★</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Total Best</span>
+              <strong id="menu-best-score" class="stat-value mono">0</strong>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button type="button" id="btn-menu-play" class="btn btn-primary btn-lg">
+              <span id="btn-menu-play-label">Start Level 1</span>
+            </button>
+            <div class="menu-actions-row">
+              <button type="button" id="btn-menu-levels" class="btn btn-secondary">
+                Level Select
+              </button>
+              <button type="button" id="btn-menu-help" class="btn btn-secondary">
+                How to Play
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-settings">
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="calibration-slider" class="setting-title">Rhythm Offset</label>
+                <span class="setting-desc">Fine-tune beat timing if audio feels early or late.</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input
+                  id="calibration-slider"
+                  class="range-input"
+                  type="range"
+                  min="-120"
+                  max="120"
+                  step="10"
+                  value="0"
+                />
+                <span id="calibration-value" class="mono" style="min-width:58px;text-align:right;font-size:0.82rem;">+0 ms</span>
+              </div>
+            </div>
+
+            <div class="setting-footer">
+              <button type="button" id="btn-menu-mute" class="btn btn-ghost btn-sm" aria-pressed="false">
+                🔊 Sound On
+              </button>
+              <button type="button" id="btn-menu-reset" class="btn btn-danger-ghost btn-sm">
+                Reset Progress
+              </button>
+            </div>
+
+            <div id="reset-confirm-box" class="reset-confirm is-hidden" role="alert">
+              <span>Erase all level stars &amp; unlocks?</span>
+              <button type="button" id="btn-reset-confirm" class="btn btn-danger btn-xs">Confirm</button>
+              <button type="button" id="btn-reset-cancel" class="btn btn-ghost btn-xs">Cancel</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- SCREEN 2: LEVEL SELECTION -->
+      <section id="screen-levels" class="screen" aria-labelledby="levels-title">
+        <div class="panel-container glass-panel">
+          <header class="screen-header">
+            <button type="button" id="btn-levels-back" class="btn btn-ghost btn-sm">
+              ← Main Menu
+            </button>
+            <div class="screen-title-group">
+              <h2 id="levels-title" class="screen-title">Select Stage</h2>
+              <p class="screen-subtitle">Clear each stage to unlock the next studio challenge.</p>
+            </div>
+            <span id="levels-progress-pill" class="header-badge mono">1 / 3 Unlocked</span>
+          </header>
+
+          <div id="level-cards-container" class="level-grid" role="list">
+            <!-- Populated dynamically by ui.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: HOW TO PLAY / INTRODUCTION -->
+      <section id="screen-instructions" class="screen" aria-labelledby="instructions-title">
+        <div class="panel-container glass-panel">
+          <header class="screen-header">
+            <button type="button" id="btn-instructions-back" class="btn btn-ghost btn-sm">
+              ← Back
+            </button>
+            <div class="screen-title-group">
+              <h2 id="instructions-title" class="screen-title">How to Play Beat Painter</h2>
+              <p class="screen-subtitle">Master movement, rhythm timing, and color matching.</p>
+            </div>
+            <span class="header-badge">Guide</span>
+          </header>
+
+          <div class="guide-grid">
+            <article class="guide-card">
+              <div class="guide-step">1</div>
+              <h3>Move Your Brush</h3>
+              <p>
+                Navigate the grid to reach glowing outlined target tiles. Click or tap any tile to step toward it, or use the directional pad.
+              </p>
+              <div class="keycap-row">
+                <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+                <span class="key-sep">or</span>
+                <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>
+              </div>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-step">2</div>
+              <h3>Paint on the Beat</h3>
+              <p>
+                Watch the Beat Ring tighten onto your brush and the twin notes meet at the center of the Beat Bar, then strike Paint!
+              </p>
+              <div class="keycap-row">
+                <kbd>SPACE</kbd><span class="key-sep">/</span><kbd>ENTER</kbd><span class="key-sep">/</span><kbd>TAP TILE</kbd>
+              </div>
+              <div class="timing-legend">
+                <span class="legend-pill legend-perfect">Perfect: 100 pts</span>
+                <span class="legend-pill legend-good">Good: 60 pts</span>
+                <span class="legend-pill legend-miss">Off-Beat: Breaks Combo</span>
+              </div>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-step">3</div>
+              <h3>Match Colors &amp; Dodge Drones</h3>
+              <p>
+                Match each tile's required ink color using number keys or swatches. Avoid patrol blockers, and watch for the Level 3 Eraser Drone!
+              </p>
+              <div class="keycap-row">
+                <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>
+                <span class="key-sep">or</span>
+                <kbd>Q</kbd><kbd>E</kbd>
+                <span class="key-sep">• Pause:</span>
+                <kbd>P</kbd><kbd>ESC</kbd>
+              </div>
+            </article>
+          </div>
+
+          <div class="guide-banner">
+            <div>
+              <strong>Fever Shield Tip:</strong> Chain consecutive on-beat paints to trigger
+              <strong>Fever Mode (2× Score)</strong> and earn a <strong>Chroma Shield</strong> that absorbs one blocker hit!
+            </div>
+            <button type="button" id="btn-instructions-play" class="btn btn-primary">
+              Play Now
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: GAMEPLAY -->
+      <section id="screen-game" class="screen" aria-label="Gameplay Stage">
+        <header class="hud-bar glass-surface">
+          <div class="hud-left">
+            <button
+              type="button"
+              id="btn-hud-pause"
+              class="btn btn-ghost btn-icon-only"
+              title="Pause (P / Esc)"
+              aria-label="Pause Game"
+            >
+              ⏸
+            </button>
+            <button
+              type="button"
+              id="btn-hud-restart"
+              class="btn btn-ghost btn-icon-only"
+              title="Restart Level (R)"
+              aria-label="Restart Level"
+            >
+              ↻
+            </button>
+            <button
+              type="button"
+              id="btn-hud-mute"
+              class="btn btn-ghost btn-icon-only"
+              title="Toggle Sound (M)"
+              aria-label="Toggle Sound"
+              aria-pressed="false"
+            >
+              🔊
+            </button>
+            <button
+              type="button"
+              id="btn-hud-help"
+              class="btn btn-ghost btn-icon-only"
+              title="How to Play"
+              aria-label="How to Play"
+            >
+              ?
+            </button>
+            <div class="hud-level-meta">
+              <span id="hud-level-code" class="hud-level-code">LVL 01</span>
+              <div class="hud-level-titles">
+                <strong id="hud-level-title">Studio Warmup</strong>
+                <span id="hud-level-bpm">86 BPM • 5×5</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-metrics">
+            <div class="hud-metric">
+              <span class="hud-metric-label">Pattern</span>
+              <div class="hud-progress-wrap">
+                <strong id="hud-progress-text" class="hud-metric-value mono">0 / 8</strong>
+                <div class="hud-progress-track" aria-hidden="true">
+                  <div id="hud-progress-bar" class="hud-progress-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-metric-label">Integrity</span>
+              <div id="hud-hearts" class="hud-hearts" aria-label="Brush Integrity"></div>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-metric-label">Score</span>
+              <strong id="hud-score" class="hud-metric-value mono">0</strong>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-metric-label">Combo</span>
+              <strong id="hud-combo" class="hud-metric-value mono">0x</strong>
+            </div>
+
+            <div class="hud-metric">
+              <span id="hud-timer-label" class="hud-metric-label">Practice</span>
+              <strong id="hud-timer" class="hud-metric-value mono">00:00</strong>
+            </div>
+          </div>
+        </header>
+
+        <div class="gameplay-workspace">
+          <aside class="side-panel glass-surface" aria-label="Blueprint and Brush Palette">
+            <div class="side-section">
+              <div class="section-head">
+                <span class="section-label">Target Blueprint</span>
+                <span id="hud-pattern-name" class="pattern-name">Neon Diamond</span>
+              </div>
+              <div id="blueprint-grid" class="blueprint-grid" aria-label="Target Pattern Preview"></div>
+            </div>
+
+            <div class="side-section">
+              <div class="section-head">
+                <span class="section-label">Brush Ink</span>
+                <span class="section-hint">Keys 1–3 / Q–E</span>
+              </div>
+              <div id="palette-swatches" class="palette-list" role="radiogroup" aria-label="Ink Colors"></div>
+            </div>
+
+            <div class="side-section status-box">
+              <div id="hud-fever-banner" class="fever-banner is-hidden">
+                ⚡ FEVER MODE • 2× SCORE + SHIELD
+              </div>
+              <p id="hud-tip" class="hud-tip-text">
+                Move onto a glowing tile and press SPACE on the beat!
+              </p>
+            </div>
+          </aside>
+
+          <div class="canvas-stage-wrap">
+            <div class="canvas-frame glass-surface">
+              <canvas id="game-canvas" aria-label="Beat Painter Game Grid"></canvas>
+              <div id="canvas-feedback-pill" class="canvas-feedback-pill" aria-live="polite"></div>
+            </div>
+
+            <div class="touch-controls" aria-label="Touch and Pointer Controls">
+              <div class="dpad" role="group" aria-label="Directional Pad">
+                <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">▲</button>
+                <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">◀</button>
+                <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">▼</button>
+                <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">▶</button>
+              </div>
+              <div class="touch-actions">
+                <button type="button" id="btn-touch-color" class="btn btn-secondary btn-sm">
+                  Cycle Ink
+                </button>
+                <button type="button" id="btn-touch-paint" class="btn-paint-pad">
+                  <span>PAINT</span>
+                  <small>ON BEAT</small>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODAL OVERLAYS -->
+      <div id="overlay-backdrop" class="overlay-backdrop is-hidden" role="dialog" aria-modal="true">
+        <!-- Pause Modal -->
+        <div id="overlay-pause" class="modal-card glass-panel is-hidden">
+          <span class="badge badge-muted">Paused</span>
+          <h2 class="modal-title">Studio Paused</h2>
+          <p class="modal-subtitle">Your rhythm clock and patrol drones are safely frozen.</p>
+          <div class="modal-actions-stack">
+            <button type="button" id="btn-pause-resume" class="btn btn-primary btn-lg">Resume</button>
+            <button type="button" id="btn-pause-restart" class="btn btn-secondary">Restart Level</button>
+            <button type="button" id="btn-pause-help" class="btn btn-secondary">How to Play</button>
+            <div class="modal-actions-row">
+              <button type="button" id="btn-pause-levels" class="btn btn-ghost">Level Select</button>
+              <button type="button" id="btn-pause-menu" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Complete Modal -->
+        <div id="overlay-complete" class="modal-card glass-panel is-hidden">
+          <span class="badge badge-success">Pattern Complete</span>
+          <h2 id="complete-title" class="modal-title">LVL 01: Studio Warmup Cleared!</h2>
+          <div id="complete-stars" class="stars-display" aria-label="Star Rating"></div>
+          <div id="complete-unlock-banner" class="unlock-banner is-hidden"></div>
+          <div class="result-stats">
+            <div class="result-stat">
+              <span>Score</span>
+              <strong id="complete-score">0</strong>
+            </div>
+            <div class="result-stat">
+              <span>Accuracy</span>
+              <strong id="complete-accuracy">100%</strong>
+            </div>
+            <div class="result-stat">
+              <span>Max Combo</span>
+              <strong id="complete-combo">0x</strong>
+            </div>
+            <div class="result-stat">
+              <span>Time</span>
+              <strong id="complete-time">00:00</strong>
+            </div>
+          </div>
+          <div class="modal-actions-stack">
+            <button type="button" id="btn-complete-next" class="btn btn-primary btn-lg">Next Level →</button>
+            <div class="modal-actions-row">
+              <button type="button" id="btn-complete-replay" class="btn btn-secondary">Replay</button>
+              <button type="button" id="btn-complete-levels" class="btn btn-ghost">Level Select</button>
+            </div>
+            <button type="button" id="btn-complete-menu" class="btn btn-ghost btn-sm">Main Menu</button>
+          </div>
+        </div>
+
+        <!-- Game Over Modal -->
+        <div id="overlay-gameover" class="modal-card glass-panel is-hidden">
+          <span class="badge badge-danger">Studio Interrupted</span>
+          <h2 class="modal-title">Stage Failed</h2>
+          <p id="gameover-reason" class="modal-subtitle">Brush integrity depleted.</p>
+          <div class="result-stats">
+            <div class="result-stat">
+              <span>Pattern Painted</span>
+              <strong id="gameover-progress">0 / 0</strong>
+            </div>
+            <div class="result-stat">
+              <span>Score</span>
+              <strong id="gameover-score">0</strong>
+            </div>
+            <div class="result-stat">
+              <span>Accuracy</span>
+              <strong id="gameover-accuracy">0%</strong>
+            </div>
+            <div class="result-stat">
+              <span>Max Combo</span>
+              <strong id="gameover-combo">0x</strong>
+            </div>
+          </div>
+          <div class="modal-actions-stack">
+            <button type="button" id="btn-gameover-retry" class="btn btn-primary btn-lg">Retry Level</button>
+            <div class="modal-actions-row">
+              <button type="button" id="btn-gameover-levels" class="btn btn-secondary">Level Select</button>
+              <button type="button" id="btn-gameover-menu" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Final Victory Modal -->
+        <div id="overlay-victory" class="modal-card glass-panel is-hidden">
+          <span class="badge badge-gold">Grand Masterpiece</span>
+          <h2 class="modal-title">All 3 Stages Mastered!</h2>
+          <p class="modal-subtitle">
+            You completed the Solar Starburst at 124 BPM and conquered every studio rhythm challenge!
+          </p>
+          <div id="victory-stars" class="stars-display" aria-label="Level 3 Star Rating"></div>
+          <div class="result-stats">
+            <div class="result-stat">
+              <span>Stage 3 Score</span>
+              <strong id="victory-level-score">0</strong>
+            </div>
+            <div class="result-stat">
+              <span>Total Best Score</span>
+              <strong id="victory-total-score">0</strong>
+            </div>
+            <div class="result-stat">
+              <span>Campaign Stars</span>
+              <strong id="victory-total-stars">0 / 9 ★</strong>
+            </div>
+            <div class="result-stat">
+              <span>Avg Accuracy</span>
+              <strong id="victory-avg-accuracy">0%</strong>
+            </div>
+          </div>
+          <div class="modal-actions-stack">
+            <button type="button" id="btn-victory-replay" class="btn btn-primary btn-lg">Replay Finale</button>
+            <div class="modal-actions-row">
+              <button type="button" id="btn-victory-levels" class="btn btn-secondary">Level Select</button>
+              <button type="button" id="btn-victory-menu" class="btn btn-ghost">Main Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script defer src="src/state.js"></script>
+    <script defer src="src/levels.js"></script>
+    <script defer src="src/audio.js"></script>
+    <script defer src="src/renderer.js"></script>
+    <script defer src="src/engine.js"></script>
+    <script defer src="src/input.js"></script>
+    <script defer src="src/ui.js"></script>
+    <script defer src="src/main.js"></script>
+  </body>
+</html>
